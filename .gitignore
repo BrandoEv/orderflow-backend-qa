@@ -1,0 +1,10 @@
+.env
+*.db
+*.sqlite*
+__pycache__/
+.venv/
+TestResults/
+**/bin/
+**/obj/
+run-output/
+.DS_Store

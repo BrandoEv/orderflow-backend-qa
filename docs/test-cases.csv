@@ -1,0 +1,61 @@
+Test ID,Story ID,Priority,Title,Steps / inputs,Expected result,Suite,Manual status
+API01,OF-101,P0,Health,GET /health,200; status ok; backend names stated,API,Not manually executed
+API02,OF-101,P1,Product list,GET /api/products as admin,200; four products,API,Not manually executed
+API03,OF-101,P0,Known order,GET OF-1001 as admin,200; PENDING; 15998 cents,API,Not manually executed
+API04,OF-101,P1,Unknown order,GET OF-9999 as admin,404 NOT_FOUND,API,Not manually executed
+API05,OF-102,P0,No authorization,GET products with no token,401 UNAUTHORIZED,API,Not manually executed
+API06,OF-102,P0,Bad token,GET OF-1001 with invalid token,401 UNAUTHORIZED,API,Not manually executed
+API07,OF-102,P0,Own order,GET OF-1001 as C-101,200,API,Not manually executed
+API08,OF-102,P0,Cross-customer access,GET OF-1002 as C-101,403 FORBIDDEN; D04 baseline fails,API,Not manually executed
+API09,OF-103,P0,Create order / total,POST SKU-100 qty 2 as C-101 with unique key,201; PENDING; 15998 cents; request ID,API,Not manually executed
+API10,OF-103,P1,Quantity equivalence/boundaries,"POST quantities 0,-1,101,1.2,true,string",400 INVALID_ITEMS each,API,Not manually executed
+API11,OF-103,P1,Unknown SKU,POST SKU-404 qty 1,404 UNKNOWN_SKU,API,Not manually executed
+API12,OF-103,P0,Insufficient stock,POST SKU-400 qty 6 (five available),409 INSUFFICIENT_STOCK; stock unchanged,API,Not manually executed
+API13,OF-104,P1,Missing idempotency key,POST valid items without key,400 INVALID_KEY,API,Not manually executed
+API14,OF-104,P0,Idempotent retry,POST same key and items twice,201 then 200; same ID; stock decreases once; D03 baseline fails,API,Not manually executed
+API15,OF-104,P0,Key conflict,POST same key with different qty,409 KEY_CONFLICT,API,Not manually executed
+API16,OF-103,P1,Duplicate SKU,POST two identical SKU lines,400 INVALID_ITEMS,API,Not manually executed
+API17,OF-105,P0,Cancel restores stock,Cancel OF-1001 as owner; read stock,200 CANCELLED; SKU-100 increases 2; D02 baseline fails,API,Not manually executed
+API18,OF-105,P0,Repeat cancellation,Cancel OF-1001 twice,200 twice; stock unchanged on second call,API,Not manually executed
+API19,OF-106,P0,Ship then deliver,POST SHIPPED then DELIVERED as admin,Both 200; final DELIVERED,API,Not manually executed
+API20,OF-106,P0,Reject cancel shipped order,Cancel OF-1002 as admin,409 INVALID_TRANSITION; D05 baseline fails,API,Not manually executed
+API21,OF-106,P0,Reject customer shipment,Ship OF-1001 as owner,403 FORBIDDEN,API,Not manually executed
+API22,OF-106,P1,Unknown status,Set OF-1001 status PAID,400 INVALID_STATUS,API,Not manually executed
+API23,OF-103,P1,Malformed JSON,POST raw { with valid key,400 INVALID_JSON,API,Not manually executed
+API24,OF-104,P0,Atomic multi-item failure,POST in-stock and out-of-stock lines,409; first SKU unchanged,API,Not manually executed
+API25,OF-104,P0,Concurrent stock guard,"Submit two orders for 4 of SKU-400, stock 5",One 201 and one 409; remaining quantity 1,API,Not manually executed
+SQL01,OF-108,P1,Customer count,Reset fixtures; execute SQL01 in sql/checks.sql,Scalar value = 3,SQL,Not manually executed
+SQL02,OF-108,P1,Product count,Reset fixtures; execute SQL02 in sql/checks.sql,Scalar value = 4,SQL,Not manually executed
+SQL03,OF-108,P1,Order count,Reset fixtures; execute SQL03 in sql/checks.sql,Scalar value = 5,SQL,Not manually executed
+SQL04,OF-108,P1,Orphan order customers,Reset fixtures; execute SQL04 in sql/checks.sql,Scalar value = 0,SQL,Not manually executed
+SQL05,OF-108,P1,Orphan order items,Reset fixtures; execute SQL05 in sql/checks.sql,Scalar value = 0,SQL,Not manually executed
+SQL06,OF-108,P0,Order total mismatch (integer cents),Reset fixtures; execute SQL06 in sql/checks.sql,Scalar value = 0,SQL,Not manually executed
+SQL07,OF-108,P1,Nonpositive item quantity,Reset fixtures; execute SQL07 in sql/checks.sql,Scalar value = 0,SQL,Not manually executed
+SQL08,OF-108,P1,Negative or excess stock,Reset fixtures; execute SQL08 in sql/checks.sql,Scalar value = 0,SQL,Not manually executed
+SQL09,OF-108,P0,Inventory conservation excluding cancelled orders,Reset fixtures; execute SQL09 in sql/checks.sql,Scalar value = 0,SQL,Not manually executed
+SQL10,OF-108,P1,Duplicate customer idempotency keys,Reset fixtures; execute SQL10 in sql/checks.sql,Scalar value = 0,SQL,Not manually executed
+SQL11,OF-108,P1,Duplicate order-SKU pairs,Reset fixtures; execute SQL11 in sql/checks.sql,Scalar value = 0,SQL,Not manually executed
+SQL12,OF-108,P1,Missing lifecycle events,Reset fixtures; execute SQL12 in sql/checks.sql,Scalar value = 0,SQL,Not manually executed
+SQL13,OF-108,P1,Current state missing from latest event,Reset fixtures; execute SQL13 in sql/checks.sql,Scalar value = 0,SQL,Not manually executed
+SQL14,OF-108,P1,Seeded pending orders,Reset fixtures; execute SQL14 in sql/checks.sql,Scalar value = 2,SQL,Not manually executed
+SQL15,OF-108,P1,Total active order value in cents,Reset fixtures; execute SQL15 in sql/checks.sql,Scalar value = 32893,SQL,Not manually executed
+SQL16,OF-108,P1,Distinct customers with non-cancelled orders,Reset fixtures; execute SQL16 in sql/checks.sql,Scalar value = 2,SQL,Not manually executed
+SQL17,OF-105,P0,After cancellation: inventory conservation,Cancel OF-1001; execute inventory conservation query SQL17,Scalar value = 0,SQL,Not manually executed
+SQL18,OF-104,P0,After replay: number of newly created orders,Replay identical order; execute SQL18,Scalar value = 1,SQL,Not manually executed
+SQL19,OF-108,P0,After multi-item create: totals reconcile for all orders,Create multi-item order; execute SQL19,Scalar value = 0,SQL,Not manually executed
+SQL20,OF-105,P0,After cancel: order and newest event agree,Cancel OF-1001; execute SQL20,Scalar value = 0,SQL,Not manually executed
+ES01,OF-107,P0,All search orders,GET /api/search as admin,5 matches,ES,Not manually executed
+ES02,OF-107,P1,Status filter,GET search status=PENDING,OF-1001 and OF-1005,ES,Not manually executed
+ES03,OF-107,P1,SKU exact filter,GET search sku=SKU-100,OF-1001 and OF-1005,ES,Not manually executed
+ES04,OF-107,P1,Full-text product search,GET search q=headphones,OF-1001 and OF-1005,ES,Not manually executed
+ES05,OF-107,P1,Empty results,GET search q=nonexistent,0 matches,ES,Not manually executed
+ES06,OF-107,P1,Combined filters,GET search status=SHIPPED and sku=SKU-200,OF-1002 only,ES,Not manually executed
+ES07,OF-107,P1,Newest first,GET search without filter,IDs OF-1005..OF-1001 stable order,ES,Not manually executed
+ES08,OF-107,P1,Pagination,GET offset=0 then 2 with limit=2,Distinct IDs; stable order,ES,Not manually executed
+ES09,OF-102,P0,Customer search isolation,GET search as C-101,OF-1001 and OF-1003 only,ES,Not manually executed
+ES10,OF-105,P0,Cancel sync,Cancel OF-1001 and compare detail vs search,CANCELLED only; absent in pending; D01 baseline fails,ES,Not manually executed
+ES11,OF-107,P0,New order indexed,Create SKU-300 order; search sku,New ID appears,ES,Not manually executed
+ES12,OF-107,P0,Reindex reconciliation,POST admin reindex; compare SQL rows to search,Equal ID/status/total sets,ES,Not manually executed
+ES13,OF-107,P1,Direct Elasticsearch document,GET /orderflow-orders/_doc/OF-1001,PENDING; 15998 cents,ES,Not manually executed
+ES14,OF-107,P1,Direct Elasticsearch aggregation,POST terms aggregation on status,2 pending; 1 each shipped/delivered/cancelled,ES,Not manually executed
+ES15,OF-109,P0,Request ID log correlation,Trigger 404; query orderflow-logs by request ID,One log; status 404; level WARN,ES,Not manually executed

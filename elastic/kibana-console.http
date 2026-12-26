@@ -1,0 +1,40 @@
+# Paste one block at a time in Kibana Dev Tools after starting the full stack.
+GET /_cluster/health
+
+GET orderflow-orders/_mapping
+
+GET orderflow-orders/_doc/OF-1001
+
+GET orderflow-orders/_search
+{
+  "query": {
+    "bool": {
+      "filter": [{"term": {"status": "PENDING"}}, {"term": {"sku": "SKU-100"}}]
+    }
+  },
+  "sort": [{"created_at":"desc"},{"id":"asc"}],
+  "track_total_hits": true
+}
+
+GET orderflow-orders/_search
+{
+  "query":{"match":{"product_name":{"query":"wireless headphones","operator":"and"}}}
+}
+
+GET orderflow-orders/_search
+{
+  "size":0,
+  "aggs":{"status_counts":{"terms":{"field":"status"}}}
+}
+
+GET orderflow-logs/_search
+{
+  "query":{"term":{"request_id":"REPLACE_WITH_X_REQUEST_ID"}}
+}
+
+GET orderflow-logs/_search
+{
+  "query":{"range":{"status":{"gte":400}}},
+  "sort":[{"@timestamp":"desc"}],
+  "size":20
+}

@@ -1,0 +1,65 @@
+test_API01_health (test_api.API.test_API01_health) ... ok
+test_API02_list_products (test_api.API.test_API02_list_products) ... ok
+test_API03_known_order (test_api.API.test_API03_known_order) ... ok
+test_API04_unknown_order (test_api.API.test_API04_unknown_order) ... ok
+test_API05_missing_auth (test_api.API.test_API05_missing_auth) ... ok
+test_API06_invalid_auth (test_api.API.test_API06_invalid_auth) ... ok
+test_API07_customer_own (test_api.API.test_API07_customer_own) ... ok
+test_API08_customer_isolation_D04 (test_api.API.test_API08_customer_isolation_D04) ... ok
+test_API09_create_and_total (test_api.API.test_API09_create_and_total) ... ok
+test_API10_quantity_boundaries (test_api.API.test_API10_quantity_boundaries) ... ok
+test_API11_unknown_sku (test_api.API.test_API11_unknown_sku) ... ok
+test_API12_stock_rejection (test_api.API.test_API12_stock_rejection) ... ok
+test_API13_missing_idempotency (test_api.API.test_API13_missing_idempotency) ... ok
+test_API14_idempotent_replay_D03 (test_api.API.test_API14_idempotent_replay_D03) ... ok
+test_API15_idempotency_conflict (test_api.API.test_API15_idempotency_conflict) ... ok
+test_API16_duplicate_sku (test_api.API.test_API16_duplicate_sku) ... ok
+test_API17_cancel_restocks_D02 (test_api.API.test_API17_cancel_restocks_D02) ... ok
+test_API18_cancel_replay (test_api.API.test_API18_cancel_replay) ... ok
+test_API19_ship_deliver (test_api.API.test_API19_ship_deliver) ... ok
+test_API20_cancel_shipped_D05 (test_api.API.test_API20_cancel_shipped_D05) ... ok
+test_API21_customer_cannot_ship (test_api.API.test_API21_customer_cannot_ship) ... ok
+test_API22_invalid_status (test_api.API.test_API22_invalid_status) ... ok
+test_API23_json_validation (test_api.API.test_API23_json_validation) ... ok
+test_API24_atomic_multiitem_failure (test_api.API.test_API24_atomic_multiitem_failure) ... ok
+test_API25_concurrent_stock_guard (test_api.API.test_API25_concurrent_stock_guard) ... ok
+test_ES01_all_orders (test_search.Search.test_ES01_all_orders) ... ok
+test_ES02_status_filter (test_search.Search.test_ES02_status_filter) ... ok
+test_ES03_sku_filter (test_search.Search.test_ES03_sku_filter) ... ok
+test_ES04_text_search (test_search.Search.test_ES04_text_search) ... ok
+test_ES05_no_matches (test_search.Search.test_ES05_no_matches) ... ok
+test_ES06_multi_filters (test_search.Search.test_ES06_multi_filters) ... ok
+test_ES07_newest_first (test_search.Search.test_ES07_newest_first) ... ok
+test_ES08_pagination (test_search.Search.test_ES08_pagination) ... ok
+test_ES09_customer_scope (test_search.Search.test_ES09_customer_scope) ... ok
+test_ES10_cancel_sync_D01 (test_search.Search.test_ES10_cancel_sync_D01) ... ok
+test_ES11_new_order_indexed (test_search.Search.test_ES11_new_order_indexed) ... ok
+test_ES12_reindex_matches_sql (test_search.Search.test_ES12_reindex_matches_sql) ... ok
+test_ES13_direct_document (test_search.Search.test_ES13_direct_document) ... skipped 'Requires real Elasticsearch'
+test_ES14_direct_status_aggregation (test_search.Search.test_ES14_direct_status_aggregation) ... skipped 'Requires real Elasticsearch'
+test_ES15_request_log_correlation (test_search.Search.test_ES15_request_log_correlation) ... skipped 'Requires real Elasticsearch'
+test_SQL01 (test_sql.SQL.test_SQL01) ... ok
+test_SQL02 (test_sql.SQL.test_SQL02) ... ok
+test_SQL03 (test_sql.SQL.test_SQL03) ... ok
+test_SQL04 (test_sql.SQL.test_SQL04) ... ok
+test_SQL05 (test_sql.SQL.test_SQL05) ... ok
+test_SQL06 (test_sql.SQL.test_SQL06) ... ok
+test_SQL07 (test_sql.SQL.test_SQL07) ... ok
+test_SQL08 (test_sql.SQL.test_SQL08) ... ok
+test_SQL09 (test_sql.SQL.test_SQL09) ... ok
+test_SQL10 (test_sql.SQL.test_SQL10) ... ok
+test_SQL11 (test_sql.SQL.test_SQL11) ... ok
+test_SQL12 (test_sql.SQL.test_SQL12) ... ok
+test_SQL13 (test_sql.SQL.test_SQL13) ... ok
+test_SQL14 (test_sql.SQL.test_SQL14) ... ok
+test_SQL15 (test_sql.SQL.test_SQL15) ... ok
+test_SQL16 (test_sql.SQL.test_SQL16) ... ok
+test_SQL17 (test_sql.SQL.test_SQL17) ... ok
+test_SQL18 (test_sql.SQL.test_SQL18) ... ok
+test_SQL19 (test_sql.SQL.test_SQL19) ... ok
+test_SQL20 (test_sql.SQL.test_SQL20) ... ok
+
+----------------------------------------------------------------------
+Ran 60 tests in 0.507s
+
+OK (skipped=3)

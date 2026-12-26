@@ -1,0 +1,11 @@
+External ID,Issue Type,Summary,Description,Acceptance Criteria
+OF-101,Story,API availability and read contract,As an operations analyst I want predictable health and read endpoints.,Health identifies database/search implementation; known records return 200 and unknown order 404.
+OF-102,Story,Authentication and customer isolation,As a customer I want only my own orders visible.,Missing or invalid token returns 401; another customer's order returns 403; search scoped to owner.
+OF-103,Story,Order creation and input validation,As a shopper I want valid orders safely accepted.,Distinct valid SKU quantities 1–100; totals computed in cents; invalid JSON and payload rejected; unavailable stock 409.
+OF-104,Story,Idempotency and atomicity,As a customer I want retries not to create duplicate orders.,Same key and identical payload returns original order; differing payload 409; failed multi-item order reserves no stock; concurrent orders cannot oversell.
+OF-105,Story,Cancellation and inventory restoration,As a shopper I want eligible orders cancelled and stock restored once.,Only pending orders may be cancelled; restore quantity once; database and search index reflect cancellation.
+OF-106,Story,Fulfillment status lifecycle,As operations staff I want controlled transitions.,Admin only may ship/deliver; pending→shipped→delivered; invalid state or transition rejected.
+OF-107,Story,Search and indexing,As an analyst I want accurate searchable order information.,"Exact SKU/status filters, text matches, stable sorting, pagination, no duplicates; new/updated records indexed; admin reconciliation restores index."
+OF-108,Story,Relational data integrity,As QA I want database rows and calculations consistent.,"Foreign keys, totals, uniqueness, stock conservation and order event history agree."
+OF-109,Story,Observability,As QA I want request IDs to trace failures.,Request IDs are returned; logs searchable by ID with status/level; no real credentials or customer data logged.
+OF-110,Story,Responsive operations portal,As operations staff I want an accessible customer journey.,"Search, detail and inventory views work in supported browsers; verify labels and responsive layout."

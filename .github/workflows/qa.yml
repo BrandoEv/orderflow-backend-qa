@@ -1,0 +1,52 @@
+name: OrderFlow integration QA
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      BASE_URL: http://127.0.0.1:8080
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Start PostgreSQL, Elasticsearch and API
+        run: docker compose up -d --build --wait --wait-timeout 240 postgres elasticsearch app
+      - name: Verify real stack
+        run: |
+          curl -fsS "$BASE_URL/health" | python3 -c 'import json,sys; x=json.load(sys.stdin); assert x["database"]=="postgresql" and x["search"]=="elasticsearch" and x["defects"]==[],x; print(x)'
+      - name: Run 60 API, SQL, and Elasticsearch checks
+        run: docker compose exec -T app python scripts/run_suite.py --out /tmp/orderflow.xml
+      - name: Collect JUnit
+        if: always()
+        run: |
+          mkdir -p TestResults
+          docker compose cp app:/tmp/orderflow.xml TestResults/orderflow.xml || true
+      - name: C# NUnit API regression
+        if: success()
+        run: dotnet test automation/OrderFlow.Tests --logger 'trx;LogFileName=orderflow.trx' --results-directory "$PWD/TestResults"
+      - name: Postman Newman
+        if: success()
+        run: npx --yes newman@6.2.1 run postman/OrderFlow.postman_collection.json -e postman/Local.postman_environment.json --reporters cli,junit --reporter-junit-export TestResults/postman.xml
+      - name: Collect diagnostic service logs
+        if: always()
+        run: |
+          mkdir -p TestResults
+          docker compose logs --no-color > TestResults/compose.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orderflow-test-evidence
+          path: TestResults/
+      - name: Shutdown
+        if: always()
+        run: docker compose down -v

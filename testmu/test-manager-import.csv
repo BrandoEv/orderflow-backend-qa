@@ -1,0 +1,63 @@
+Title,Folder Name,Preconditions,Manual Steps,Expected Outcomes,Priority,Tags
+API01 | Health,API,Fixed mode; reset fixtures; use synthetic credentials,GET /health,200; status ok; backend names stated,High,OF-101
+API02 | Product list,API,Fixed mode; reset fixtures; use synthetic credentials,GET /api/products as admin,200; four products,Medium,OF-101
+API03 | Known order,API,Fixed mode; reset fixtures; use synthetic credentials,GET OF-1001 as admin,200; PENDING; 15998 cents,High,OF-101
+API04 | Unknown order,API,Fixed mode; reset fixtures; use synthetic credentials,GET OF-9999 as admin,404 NOT_FOUND,Medium,OF-101
+API05 | No authorization,API,Fixed mode; reset fixtures; use synthetic credentials,GET products with no token,401 UNAUTHORIZED,High,OF-102
+API06 | Bad token,API,Fixed mode; reset fixtures; use synthetic credentials,GET OF-1001 with invalid token,401 UNAUTHORIZED,High,OF-102
+API07 | Own order,API,Fixed mode; reset fixtures; use synthetic credentials,GET OF-1001 as C-101,200,High,OF-102
+API08 | Cross-customer access,API,Fixed mode; reset fixtures; use synthetic credentials,GET OF-1002 as C-101,403 FORBIDDEN; D04 baseline fails,High,OF-102
+API09 | Create order / total,API,Fixed mode; reset fixtures; use synthetic credentials,POST SKU-100 qty 2 as C-101 with unique key,201; PENDING; 15998 cents; request ID,High,OF-103
+API10 | Quantity equivalence/boundaries,API,Fixed mode; reset fixtures; use synthetic credentials,"POST quantities 0,-1,101,1.2,true,string",400 INVALID_ITEMS each,Medium,OF-103
+API11 | Unknown SKU,API,Fixed mode; reset fixtures; use synthetic credentials,POST SKU-404 qty 1,404 UNKNOWN_SKU,Medium,OF-103
+API12 | Insufficient stock,API,Fixed mode; reset fixtures; use synthetic credentials,POST SKU-400 qty 6 (five available),409 INSUFFICIENT_STOCK; stock unchanged,High,OF-103
+API13 | Missing idempotency key,API,Fixed mode; reset fixtures; use synthetic credentials,POST valid items without key,400 INVALID_KEY,Medium,OF-104
+API14 | Idempotent retry,API,Fixed mode; reset fixtures; use synthetic credentials,POST same key and items twice,201 then 200; same ID; stock decreases once; D03 baseline fails,High,OF-104
+API15 | Key conflict,API,Fixed mode; reset fixtures; use synthetic credentials,POST same key with different qty,409 KEY_CONFLICT,High,OF-104
+API16 | Duplicate SKU,API,Fixed mode; reset fixtures; use synthetic credentials,POST two identical SKU lines,400 INVALID_ITEMS,Medium,OF-103
+API17 | Cancel restores stock,API,Fixed mode; reset fixtures; use synthetic credentials,Cancel OF-1001 as owner; read stock,200 CANCELLED; SKU-100 increases 2; D02 baseline fails,High,OF-105
+API18 | Repeat cancellation,API,Fixed mode; reset fixtures; use synthetic credentials,Cancel OF-1001 twice,200 twice; stock unchanged on second call,High,OF-105
+API19 | Ship then deliver,API,Fixed mode; reset fixtures; use synthetic credentials,POST SHIPPED then DELIVERED as admin,Both 200; final DELIVERED,High,OF-106
+API20 | Reject cancel shipped order,API,Fixed mode; reset fixtures; use synthetic credentials,Cancel OF-1002 as admin,409 INVALID_TRANSITION; D05 baseline fails,High,OF-106
+API21 | Reject customer shipment,API,Fixed mode; reset fixtures; use synthetic credentials,Ship OF-1001 as owner,403 FORBIDDEN,High,OF-106
+API22 | Unknown status,API,Fixed mode; reset fixtures; use synthetic credentials,Set OF-1001 status PAID,400 INVALID_STATUS,Medium,OF-106
+API23 | Malformed JSON,API,Fixed mode; reset fixtures; use synthetic credentials,POST raw { with valid key,400 INVALID_JSON,Medium,OF-103
+API24 | Atomic multi-item failure,API,Fixed mode; reset fixtures; use synthetic credentials,POST in-stock and out-of-stock lines,409; first SKU unchanged,High,OF-104
+API25 | Concurrent stock guard,API,Fixed mode; reset fixtures; use synthetic credentials,"Submit two orders for 4 of SKU-400, stock 5",One 201 and one 409; remaining quantity 1,High,OF-104
+SQL01 | Customer count,SQL,Fixed mode; reset fixtures; use synthetic credentials,Reset fixtures; execute SQL01 in sql/checks.sql,Scalar value = 3,Medium,OF-108
+SQL02 | Product count,SQL,Fixed mode; reset fixtures; use synthetic credentials,Reset fixtures; execute SQL02 in sql/checks.sql,Scalar value = 4,Medium,OF-108
+SQL03 | Order count,SQL,Fixed mode; reset fixtures; use synthetic credentials,Reset fixtures; execute SQL03 in sql/checks.sql,Scalar value = 5,Medium,OF-108
+SQL04 | Orphan order customers,SQL,Fixed mode; reset fixtures; use synthetic credentials,Reset fixtures; execute SQL04 in sql/checks.sql,Scalar value = 0,Medium,OF-108
+SQL05 | Orphan order items,SQL,Fixed mode; reset fixtures; use synthetic credentials,Reset fixtures; execute SQL05 in sql/checks.sql,Scalar value = 0,Medium,OF-108
+SQL06 | Order total mismatch (integer cents),SQL,Fixed mode; reset fixtures; use synthetic credentials,Reset fixtures; execute SQL06 in sql/checks.sql,Scalar value = 0,High,OF-108
+SQL07 | Nonpositive item quantity,SQL,Fixed mode; reset fixtures; use synthetic credentials,Reset fixtures; execute SQL07 in sql/checks.sql,Scalar value = 0,Medium,OF-108
+SQL08 | Negative or excess stock,SQL,Fixed mode; reset fixtures; use synthetic credentials,Reset fixtures; execute SQL08 in sql/checks.sql,Scalar value = 0,Medium,OF-108
+SQL09 | Inventory conservation excluding cancelled orders,SQL,Fixed mode; reset fixtures; use synthetic credentials,Reset fixtures; execute SQL09 in sql/checks.sql,Scalar value = 0,High,OF-108
+SQL10 | Duplicate customer idempotency keys,SQL,Fixed mode; reset fixtures; use synthetic credentials,Reset fixtures; execute SQL10 in sql/checks.sql,Scalar value = 0,Medium,OF-108
+SQL11 | Duplicate order-SKU pairs,SQL,Fixed mode; reset fixtures; use synthetic credentials,Reset fixtures; execute SQL11 in sql/checks.sql,Scalar value = 0,Medium,OF-108
+SQL12 | Missing lifecycle events,SQL,Fixed mode; reset fixtures; use synthetic credentials,Reset fixtures; execute SQL12 in sql/checks.sql,Scalar value = 0,Medium,OF-108
+SQL13 | Current state missing from latest event,SQL,Fixed mode; reset fixtures; use synthetic credentials,Reset fixtures; execute SQL13 in sql/checks.sql,Scalar value = 0,Medium,OF-108
+SQL14 | Seeded pending orders,SQL,Fixed mode; reset fixtures; use synthetic credentials,Reset fixtures; execute SQL14 in sql/checks.sql,Scalar value = 2,Medium,OF-108
+SQL15 | Total active order value in cents,SQL,Fixed mode; reset fixtures; use synthetic credentials,Reset fixtures; execute SQL15 in sql/checks.sql,Scalar value = 32893,Medium,OF-108
+SQL16 | Distinct customers with non-cancelled orders,SQL,Fixed mode; reset fixtures; use synthetic credentials,Reset fixtures; execute SQL16 in sql/checks.sql,Scalar value = 2,Medium,OF-108
+SQL17 | After cancellation: inventory conservation,SQL,Fixed mode; reset fixtures; use synthetic credentials,Cancel OF-1001; execute inventory conservation query SQL17,Scalar value = 0,High,OF-105
+SQL18 | After replay: number of newly created orders,SQL,Fixed mode; reset fixtures; use synthetic credentials,Replay identical order; execute SQL18,Scalar value = 1,High,OF-104
+SQL19 | After multi-item create: totals reconcile for all orders,SQL,Fixed mode; reset fixtures; use synthetic credentials,Create multi-item order; execute SQL19,Scalar value = 0,High,OF-108
+SQL20 | After cancel: order and newest event agree,SQL,Fixed mode; reset fixtures; use synthetic credentials,Cancel OF-1001; execute SQL20,Scalar value = 0,High,OF-105
+ES01 | All search orders,ES,Fixed mode; reset fixtures; use synthetic credentials,GET /api/search as admin,5 matches,High,OF-107
+ES02 | Status filter,ES,Fixed mode; reset fixtures; use synthetic credentials,GET search status=PENDING,OF-1001 and OF-1005,Medium,OF-107
+ES03 | SKU exact filter,ES,Fixed mode; reset fixtures; use synthetic credentials,GET search sku=SKU-100,OF-1001 and OF-1005,Medium,OF-107
+ES04 | Full-text product search,ES,Fixed mode; reset fixtures; use synthetic credentials,GET search q=headphones,OF-1001 and OF-1005,Medium,OF-107
+ES05 | Empty results,ES,Fixed mode; reset fixtures; use synthetic credentials,GET search q=nonexistent,0 matches,Medium,OF-107
+ES06 | Combined filters,ES,Fixed mode; reset fixtures; use synthetic credentials,GET search status=SHIPPED and sku=SKU-200,OF-1002 only,Medium,OF-107
+ES07 | Newest first,ES,Fixed mode; reset fixtures; use synthetic credentials,GET search without filter,IDs OF-1005..OF-1001 stable order,Medium,OF-107
+ES08 | Pagination,ES,Fixed mode; reset fixtures; use synthetic credentials,GET offset=0 then 2 with limit=2,Distinct IDs; stable order,Medium,OF-107
+ES09 | Customer search isolation,ES,Fixed mode; reset fixtures; use synthetic credentials,GET search as C-101,OF-1001 and OF-1003 only,High,OF-102
+ES10 | Cancel sync,ES,Fixed mode; reset fixtures; use synthetic credentials,Cancel OF-1001 and compare detail vs search,CANCELLED only; absent in pending; D01 baseline fails,High,OF-105
+ES11 | New order indexed,ES,Fixed mode; reset fixtures; use synthetic credentials,Create SKU-300 order; search sku,New ID appears,High,OF-107
+ES12 | Reindex reconciliation,ES,Fixed mode; reset fixtures; use synthetic credentials,POST admin reindex; compare SQL rows to search,Equal ID/status/total sets,High,OF-107
+ES13 | Direct Elasticsearch document,ES,Fixed mode; reset fixtures; use synthetic credentials,GET /orderflow-orders/_doc/OF-1001,PENDING; 15998 cents,Medium,OF-107
+ES14 | Direct Elasticsearch aggregation,ES,Fixed mode; reset fixtures; use synthetic credentials,POST terms aggregation on status,2 pending; 1 each shipped/delivered/cancelled,Medium,OF-107
+ES15 | Request ID log correlation,ES,Fixed mode; reset fixtures; use synthetic credentials,Trigger 404; query orderflow-logs by request ID,One log; status 404; level WARN,High,OF-109
+UI01 | cloud browser journey,Cloud UI,Fixed mode; reset; active TestMu tunnel,Load storefront; filter shipped; view OF-1002,"Only OF-1002 in results, details match",Medium,OF-110
+UI02 | cloud browser journey,Cloud UI,Fixed mode; reset; active TestMu tunnel,Choose C-101 customer role; view search results,Only C-101 orders appear,Medium,OF-110

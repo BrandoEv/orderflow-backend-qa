@@ -1,0 +1,30 @@
+200 Setup - reset synthetic fixtures
+200 API01 Health
+200 API02 Products
+200 API03 Known order
+404 API04 Unknown order
+401 API05 No token
+401 API06 Invalid token
+200 API07 Owner
+403 API08 Cross-owner
+201 API09 Create
+400 API10 Zero quantity
+404 API11 Unknown SKU
+409 API12 Insufficient stock
+400 API13 Missing key
+200 API14 Idempotency replay
+409 API15 Key conflict
+400 API16 Duplicate lines
+200 API17 Cancel pending
+200 API18 Cancel replay
+200 API19 Ship
+200 API19 Deliver
+409 API20 Cancel shipped
+403 API21 Customer cannot ship
+400 API22 Unknown status
+400 API23 Invalid JSON
+409 API24 Atomic failure
+200 ES10 Verify search reflects cancellation
+200 ES09 Own search
+200 ES02 Pending status
+{"runner":"Independent Node HTTP replay of Postman collection scripts; not Newman","requests":29,"assertions":60,"failures":0}

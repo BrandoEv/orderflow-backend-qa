@@ -1,0 +1,3 @@
+Test ID,Story,Steps,Expected result,Execution status
+UI01,OF-110,Load storefront; filter shipped; view OF-1002,"Only OF-1002 in results, details match",Not executed
+UI02,OF-110,Choose C-101 customer role; view search results,Only C-101 orders appear,Not executed

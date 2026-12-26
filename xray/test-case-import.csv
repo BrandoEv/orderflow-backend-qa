@@ -1,0 +1,61 @@
+Issue Id,Summary,Test Type,Action,Data,Result,Requirement ID
+API01,API01 | Health,Manual,Reset synthetic fixtures; GET /health,API01,200; status ok; backend names stated,OF-101
+API02,API02 | Product list,Manual,Reset synthetic fixtures; GET /api/products as admin,API02,200; four products,OF-101
+API03,API03 | Known order,Manual,Reset synthetic fixtures; GET OF-1001 as admin,API03,200; PENDING; 15998 cents,OF-101
+API04,API04 | Unknown order,Manual,Reset synthetic fixtures; GET OF-9999 as admin,API04,404 NOT_FOUND,OF-101
+API05,API05 | No authorization,Manual,Reset synthetic fixtures; GET products with no token,API05,401 UNAUTHORIZED,OF-102
+API06,API06 | Bad token,Manual,Reset synthetic fixtures; GET OF-1001 with invalid token,API06,401 UNAUTHORIZED,OF-102
+API07,API07 | Own order,Manual,Reset synthetic fixtures; GET OF-1001 as C-101,API07,200,OF-102
+API08,API08 | Cross-customer access,Manual,Reset synthetic fixtures; GET OF-1002 as C-101,API08,403 FORBIDDEN; D04 baseline fails,OF-102
+API09,API09 | Create order / total,Manual,Reset synthetic fixtures; POST SKU-100 qty 2 as C-101 with unique key,API09,201; PENDING; 15998 cents; request ID,OF-103
+API10,API10 | Quantity equivalence/boundaries,Manual,"Reset synthetic fixtures; POST quantities 0,-1,101,1.2,true,string",API10,400 INVALID_ITEMS each,OF-103
+API11,API11 | Unknown SKU,Manual,Reset synthetic fixtures; POST SKU-404 qty 1,API11,404 UNKNOWN_SKU,OF-103
+API12,API12 | Insufficient stock,Manual,Reset synthetic fixtures; POST SKU-400 qty 6 (five available),API12,409 INSUFFICIENT_STOCK; stock unchanged,OF-103
+API13,API13 | Missing idempotency key,Manual,Reset synthetic fixtures; POST valid items without key,API13,400 INVALID_KEY,OF-104
+API14,API14 | Idempotent retry,Manual,Reset synthetic fixtures; POST same key and items twice,API14,201 then 200; same ID; stock decreases once; D03 baseline fails,OF-104
+API15,API15 | Key conflict,Manual,Reset synthetic fixtures; POST same key with different qty,API15,409 KEY_CONFLICT,OF-104
+API16,API16 | Duplicate SKU,Manual,Reset synthetic fixtures; POST two identical SKU lines,API16,400 INVALID_ITEMS,OF-103
+API17,API17 | Cancel restores stock,Manual,Reset synthetic fixtures; Cancel OF-1001 as owner; read stock,API17,200 CANCELLED; SKU-100 increases 2; D02 baseline fails,OF-105
+API18,API18 | Repeat cancellation,Manual,Reset synthetic fixtures; Cancel OF-1001 twice,API18,200 twice; stock unchanged on second call,OF-105
+API19,API19 | Ship then deliver,Manual,Reset synthetic fixtures; POST SHIPPED then DELIVERED as admin,API19,Both 200; final DELIVERED,OF-106
+API20,API20 | Reject cancel shipped order,Manual,Reset synthetic fixtures; Cancel OF-1002 as admin,API20,409 INVALID_TRANSITION; D05 baseline fails,OF-106
+API21,API21 | Reject customer shipment,Manual,Reset synthetic fixtures; Ship OF-1001 as owner,API21,403 FORBIDDEN,OF-106
+API22,API22 | Unknown status,Manual,Reset synthetic fixtures; Set OF-1001 status PAID,API22,400 INVALID_STATUS,OF-106
+API23,API23 | Malformed JSON,Manual,Reset synthetic fixtures; POST raw { with valid key,API23,400 INVALID_JSON,OF-103
+API24,API24 | Atomic multi-item failure,Manual,Reset synthetic fixtures; POST in-stock and out-of-stock lines,API24,409; first SKU unchanged,OF-104
+API25,API25 | Concurrent stock guard,Manual,"Reset synthetic fixtures; Submit two orders for 4 of SKU-400, stock 5",API25,One 201 and one 409; remaining quantity 1,OF-104
+SQL01,SQL01 | Customer count,Manual,Reset synthetic fixtures; Reset fixtures; execute SQL01 in sql/checks.sql,SQL01,Scalar value = 3,OF-108
+SQL02,SQL02 | Product count,Manual,Reset synthetic fixtures; Reset fixtures; execute SQL02 in sql/checks.sql,SQL02,Scalar value = 4,OF-108
+SQL03,SQL03 | Order count,Manual,Reset synthetic fixtures; Reset fixtures; execute SQL03 in sql/checks.sql,SQL03,Scalar value = 5,OF-108
+SQL04,SQL04 | Orphan order customers,Manual,Reset synthetic fixtures; Reset fixtures; execute SQL04 in sql/checks.sql,SQL04,Scalar value = 0,OF-108
+SQL05,SQL05 | Orphan order items,Manual,Reset synthetic fixtures; Reset fixtures; execute SQL05 in sql/checks.sql,SQL05,Scalar value = 0,OF-108
+SQL06,SQL06 | Order total mismatch (integer cents),Manual,Reset synthetic fixtures; Reset fixtures; execute SQL06 in sql/checks.sql,SQL06,Scalar value = 0,OF-108
+SQL07,SQL07 | Nonpositive item quantity,Manual,Reset synthetic fixtures; Reset fixtures; execute SQL07 in sql/checks.sql,SQL07,Scalar value = 0,OF-108
+SQL08,SQL08 | Negative or excess stock,Manual,Reset synthetic fixtures; Reset fixtures; execute SQL08 in sql/checks.sql,SQL08,Scalar value = 0,OF-108
+SQL09,SQL09 | Inventory conservation excluding cancelled orders,Manual,Reset synthetic fixtures; Reset fixtures; execute SQL09 in sql/checks.sql,SQL09,Scalar value = 0,OF-108
+SQL10,SQL10 | Duplicate customer idempotency keys,Manual,Reset synthetic fixtures; Reset fixtures; execute SQL10 in sql/checks.sql,SQL10,Scalar value = 0,OF-108
+SQL11,SQL11 | Duplicate order-SKU pairs,Manual,Reset synthetic fixtures; Reset fixtures; execute SQL11 in sql/checks.sql,SQL11,Scalar value = 0,OF-108
+SQL12,SQL12 | Missing lifecycle events,Manual,Reset synthetic fixtures; Reset fixtures; execute SQL12 in sql/checks.sql,SQL12,Scalar value = 0,OF-108
+SQL13,SQL13 | Current state missing from latest event,Manual,Reset synthetic fixtures; Reset fixtures; execute SQL13 in sql/checks.sql,SQL13,Scalar value = 0,OF-108
+SQL14,SQL14 | Seeded pending orders,Manual,Reset synthetic fixtures; Reset fixtures; execute SQL14 in sql/checks.sql,SQL14,Scalar value = 2,OF-108
+SQL15,SQL15 | Total active order value in cents,Manual,Reset synthetic fixtures; Reset fixtures; execute SQL15 in sql/checks.sql,SQL15,Scalar value = 32893,OF-108
+SQL16,SQL16 | Distinct customers with non-cancelled orders,Manual,Reset synthetic fixtures; Reset fixtures; execute SQL16 in sql/checks.sql,SQL16,Scalar value = 2,OF-108
+SQL17,SQL17 | After cancellation: inventory conservation,Manual,Reset synthetic fixtures; Cancel OF-1001; execute inventory conservation query SQL17,SQL17,Scalar value = 0,OF-105
+SQL18,SQL18 | After replay: number of newly created orders,Manual,Reset synthetic fixtures; Replay identical order; execute SQL18,SQL18,Scalar value = 1,OF-104
+SQL19,SQL19 | After multi-item create: totals reconcile for all orders,Manual,Reset synthetic fixtures; Create multi-item order; execute SQL19,SQL19,Scalar value = 0,OF-108
+SQL20,SQL20 | After cancel: order and newest event agree,Manual,Reset synthetic fixtures; Cancel OF-1001; execute SQL20,SQL20,Scalar value = 0,OF-105
+ES01,ES01 | All search orders,Manual,Reset synthetic fixtures; GET /api/search as admin,ES01,5 matches,OF-107
+ES02,ES02 | Status filter,Manual,Reset synthetic fixtures; GET search status=PENDING,ES02,OF-1001 and OF-1005,OF-107
+ES03,ES03 | SKU exact filter,Manual,Reset synthetic fixtures; GET search sku=SKU-100,ES03,OF-1001 and OF-1005,OF-107
+ES04,ES04 | Full-text product search,Manual,Reset synthetic fixtures; GET search q=headphones,ES04,OF-1001 and OF-1005,OF-107
+ES05,ES05 | Empty results,Manual,Reset synthetic fixtures; GET search q=nonexistent,ES05,0 matches,OF-107
+ES06,ES06 | Combined filters,Manual,Reset synthetic fixtures; GET search status=SHIPPED and sku=SKU-200,ES06,OF-1002 only,OF-107
+ES07,ES07 | Newest first,Manual,Reset synthetic fixtures; GET search without filter,ES07,IDs OF-1005..OF-1001 stable order,OF-107
+ES08,ES08 | Pagination,Manual,Reset synthetic fixtures; GET offset=0 then 2 with limit=2,ES08,Distinct IDs; stable order,OF-107
+ES09,ES09 | Customer search isolation,Manual,Reset synthetic fixtures; GET search as C-101,ES09,OF-1001 and OF-1003 only,OF-102
+ES10,ES10 | Cancel sync,Manual,Reset synthetic fixtures; Cancel OF-1001 and compare detail vs search,ES10,CANCELLED only; absent in pending; D01 baseline fails,OF-105
+ES11,ES11 | New order indexed,Manual,Reset synthetic fixtures; Create SKU-300 order; search sku,ES11,New ID appears,OF-107
+ES12,ES12 | Reindex reconciliation,Manual,Reset synthetic fixtures; POST admin reindex; compare SQL rows to search,ES12,Equal ID/status/total sets,OF-107
+ES13,ES13 | Direct Elasticsearch document,Manual,Reset synthetic fixtures; GET /orderflow-orders/_doc/OF-1001,ES13,PENDING; 15998 cents,OF-107
+ES14,ES14 | Direct Elasticsearch aggregation,Manual,Reset synthetic fixtures; POST terms aggregation on status,ES14,2 pending; 1 each shipped/delivered/cancelled,OF-107
+ES15,ES15 | Request ID log correlation,Manual,Reset synthetic fixtures; Trigger 404; query orderflow-logs by request ID,ES15,One log; status 404; level WARN,OF-109

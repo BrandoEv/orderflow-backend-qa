@@ -1,0 +1,89 @@
+test_ES10_cancel_sync_D01 (test_search.Search.test_ES10_cancel_sync_D01) ... FAIL
+test_API17_cancel_restocks_D02 (test_api.API.test_API17_cancel_restocks_D02) ... FAIL
+test_API14_idempotent_replay_D03 (test_api.API.test_API14_idempotent_replay_D03) ... FAIL
+test_API08_customer_isolation_D04 (test_api.API.test_API08_customer_isolation_D04) ... FAIL
+test_API20_cancel_shipped_D05 (test_api.API.test_API20_cancel_shipped_D05) ... FAIL
+
+======================================================================
+FAIL: test_ES10_cancel_sync_D01 (test_search.Search.test_ES10_cancel_sync_D01)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_search.py", line 24, in test_ES10_cancel_sync_D01
+    self.assertIn("OF-1001",self.ids(hits("status=CANCELLED")));self.assertNotIn("OF-1001",self.ids(hits("status=PENDING")))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'OF-1001' not found in ['OF-1004']
+
+======================================================================
+FAIL: test_API17_cancel_restocks_D02 (test_api.API.test_API17_cancel_restocks_D02)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_api.py", line 41, in test_API17_cancel_restocks_D02
+    x=stock("SKU-100");s,b,_=change("OF-1001","CANCELLED",C1);self.assertEqual((s,b["status"],stock("SKU-100")),(200,"CANCELLED",x+2))
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (200, 'CANCELLED', 17) != (200, 'CANCELLED', 19)
+
+First differing element 2:
+17
+19
+
+- (200, 'CANCELLED', 17)
+?                     ^
+
++ (200, 'CANCELLED', 19)
+?                     ^
+
+
+======================================================================
+FAIL: test_API14_idempotent_replay_D03 (test_api.API.test_API14_idempotent_replay_D03)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_api.py", line 35, in test_API14_idempotent_replay_D03
+    a=create(key="repeat");b=create(key="repeat");self.assertEqual((a[0],b[0],a[1]["id"]),(201,200,b[1]["id"]));self.assertEqual(stock("SKU-100"),16)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (201, 201, 'OF-27168A026821') != (201, 200, 'OF-E4CFE94C75F7')
+
+First differing element 1:
+201
+200
+
+- (201, 201, 'OF-27168A026821')
++ (201, 200, 'OF-E4CFE94C75F7')
+
+======================================================================
+FAIL: test_API08_customer_isolation_D04 (test_api.API.test_API08_customer_isolation_D04)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_api.py", line 22, in test_API08_customer_isolation_D04
+    self.error(get("OF-1002",C1),403,"FORBIDDEN")
+  File "tests/test_api.py", line 6, in error
+    self.assertEqual((result[0],result[1].get("error")),(status,code),result[1])
+AssertionError: Tuples differ: (200, None) != (403, 'FORBIDDEN')
+
+First differing element 0:
+200
+403
+
+- (200, None)
++ (403, 'FORBIDDEN') : {'id': 'OF-1002', 'customer_id': 'C-102', 'status': 'SHIPPED', 'total_cents': 3897, 'created_at': '2026-01-02T10:00:00Z', 'updated_at': '2026-01-02T10:00:00Z', 'items': [{'sku': 'SKU-200', 'name': 'USB Cable', 'quantity': 3, 'unit_price_cents': 1299}]}
+
+======================================================================
+FAIL: test_API20_cancel_shipped_D05 (test_api.API.test_API20_cancel_shipped_D05)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_api.py", line 47, in test_API20_cancel_shipped_D05
+    self.error(change("OF-1002","CANCELLED"),409,"INVALID_TRANSITION")
+  File "tests/test_api.py", line 6, in error
+    self.assertEqual((result[0],result[1].get("error")),(status,code),result[1])
+AssertionError: Tuples differ: (200, None) != (409, 'INVALID_TRANSITION')
+
+First differing element 0:
+200
+409
+
+- (200, None)
++ (409, 'INVALID_TRANSITION') : {'id': 'OF-1002', 'customer_id': 'C-102', 'status': 'CANCELLED', 'total_cents': 3897, 'created_at': '2026-01-02T10:00:00Z', 'updated_at': '2026-12-26T22:02:08.944207+00:00', 'items': [{'sku': 'SKU-200', 'name': 'USB Cable', 'quantity': 3, 'unit_price_cents': 1299}]}
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.081s
+
+FAILED (failures=5)

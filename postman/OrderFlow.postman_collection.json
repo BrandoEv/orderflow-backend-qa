@@ -1,0 +1,1000 @@
+{
+  "info": {
+    "name": "OrderFlow QA - API regression",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in listed order from reset; synthetic data only. Concurrent API25 is in Python suite."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    },
+    {
+      "key": "adminToken",
+      "value": "demo-admin"
+    },
+    {
+      "key": "customerToken",
+      "value": "demo-customer-101"
+    },
+    {
+      "key": "badToken",
+      "value": "invalid-demo-token"
+    }
+  ],
+  "item": [
+    {
+      "name": "Setup - reset synthetic fixtures",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/test/reset"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('status',()=>pm.expect(body.status).to.eql(\"reset\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API01 Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('status',()=>pm.expect(body.status).to.eql(\"ok\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API02 Products",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('4 products',()=>pm.expect(body.items.length).to.eql(4));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API03 Known order",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders/OF-1001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('total_cents',()=>pm.expect(body.total_cents).to.eql(15998));",
+              "pm.test('status',()=>pm.expect(body.status).to.eql(\"PENDING\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API04 Unknown order",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders/OF-9999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404',()=>pm.response.to.have.status(404));",
+              "const body = pm.response.json();",
+              "pm.test('error',()=>pm.expect(body.error).to.eql(\"NOT_FOUND\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API05 No token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+              "const body = pm.response.json();",
+              "pm.test('error',()=>pm.expect(body.error).to.eql(\"UNAUTHORIZED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API06 Invalid token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{badToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders/OF-1001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+              "const body = pm.response.json();",
+              "pm.test('error',()=>pm.expect(body.error).to.eql(\"UNAUTHORIZED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API07 Owner",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders/OF-1001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('customer_id',()=>pm.expect(body.customer_id).to.eql(\"C-101\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API08 Cross-owner",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders/OF-1002"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+              "const body = pm.response.json();",
+              "pm.test('error',()=>pm.expect(body.error).to.eql(\"FORBIDDEN\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API09 Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "postman-create"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"items\": [{\"sku\": \"SKU-100\", \"quantity\": 1}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const body = pm.response.json();",
+              "pm.test('total_cents',()=>pm.expect(body.total_cents).to.eql(7999));",
+              "pm.test('status',()=>pm.expect(body.status).to.eql(\"PENDING\"));",
+              "pm.collectionVariables.set('createdOrder',body.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API10 Zero quantity",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "invalid-qty"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"items\": [{\"sku\": \"SKU-100\", \"quantity\": 0}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+              "const body = pm.response.json();",
+              "pm.test('error',()=>pm.expect(body.error).to.eql(\"INVALID_ITEMS\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API11 Unknown SKU",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "unknown-sku"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"items\": [{\"sku\": \"SKU-404\", \"quantity\": 1}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404',()=>pm.response.to.have.status(404));",
+              "const body = pm.response.json();",
+              "pm.test('error',()=>pm.expect(body.error).to.eql(\"UNKNOWN_SKU\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API12 Insufficient stock",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "stock"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"items\": [{\"sku\": \"SKU-400\", \"quantity\": 6}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+              "const body = pm.response.json();",
+              "pm.test('error',()=>pm.expect(body.error).to.eql(\"INSUFFICIENT_STOCK\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API13 Missing key",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"items\": [{\"sku\": \"SKU-100\", \"quantity\": 1}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+              "const body = pm.response.json();",
+              "pm.test('error',()=>pm.expect(body.error).to.eql(\"INVALID_KEY\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API14 Idempotency replay",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "postman-create"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"items\": [{\"sku\": \"SKU-100\", \"quantity\": 1}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('same order',()=>pm.expect(body.id).to.eql(pm.collectionVariables.get('createdOrder')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API15 Key conflict",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "postman-create"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"items\": [{\"sku\": \"SKU-100\", \"quantity\": 2}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+              "const body = pm.response.json();",
+              "pm.test('error',()=>pm.expect(body.error).to.eql(\"KEY_CONFLICT\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API16 Duplicate lines",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "dupe"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"items\": [{\"sku\": \"SKU-100\", \"quantity\": 1}, {\"sku\": \"SKU-100\", \"quantity\": 1}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+              "const body = pm.response.json();",
+              "pm.test('error',()=>pm.expect(body.error).to.eql(\"INVALID_ITEMS\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API17 Cancel pending",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders/OF-1001/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"CANCELLED\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('status',()=>pm.expect(body.status).to.eql(\"CANCELLED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API18 Cancel replay",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders/OF-1001/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"CANCELLED\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('status',()=>pm.expect(body.status).to.eql(\"CANCELLED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API19 Ship",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders/{{createdOrder}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"SHIPPED\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('status',()=>pm.expect(body.status).to.eql(\"SHIPPED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API19 Deliver",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders/{{createdOrder}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"DELIVERED\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('status',()=>pm.expect(body.status).to.eql(\"DELIVERED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API20 Cancel shipped",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders/OF-1002/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"CANCELLED\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+              "const body = pm.response.json();",
+              "pm.test('error',()=>pm.expect(body.error).to.eql(\"INVALID_TRANSITION\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API21 Customer cannot ship",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders/OF-1005/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"SHIPPED\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+              "const body = pm.response.json();",
+              "pm.test('error',()=>pm.expect(body.error).to.eql(\"FORBIDDEN\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API22 Unknown status",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders/OF-1005/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"PAID\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+              "const body = pm.response.json();",
+              "pm.test('error',()=>pm.expect(body.error).to.eql(\"INVALID_STATUS\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API23 Invalid JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "bad-json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+              "const body = pm.response.json();",
+              "pm.test('error',()=>pm.expect(body.error).to.eql(\"INVALID_JSON\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API24 Atomic failure",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "atomic"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"items\": [{\"sku\": \"SKU-100\", \"quantity\": 1}, {\"sku\": \"SKU-400\", \"quantity\": 6}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+              "const body = pm.response.json();",
+              "pm.test('error',()=>pm.expect(body.error).to.eql(\"INSUFFICIENT_STOCK\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ES10 Verify search reflects cancellation",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/search?status=CANCELLED"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Cancelled order indexed',()=>pm.expect(body.items.map(x=>x.id)).to.include('OF-1001'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ES09 Own search",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/search"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Correct tenant',()=>pm.expect(body.items.every(x=>x.customer_id==='C-101')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ES02 Pending status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/search?status=PENDING"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Pending only',()=>pm.expect(body.items.every(x=>x.status==='PENDING')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
